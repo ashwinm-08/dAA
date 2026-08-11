@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interpolation Search</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:#eef1f6; font-family: Arial, Helvetica, sans-serif;
+  }
+  .card {
+    background:#fff; width:400px; padding:40px 36px; border-radius:16px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.08); text-align:center;
+  }
+  h1 { font-size:24px; margin:0 0 24px; color:#1f2430; }
+  input {
+    width:100%; padding:12px 14px; margin-bottom:16px; border:1px solid #d7dbe3;
+    border-radius:8px; font-size:15px; outline:none;
+  }
+  input:focus { border-color:#2f7ff2; }
+  button {
+    width:100%; padding:13px; background:#2f7ff2; color:#fff; border:none;
+    border-radius:8px; font-size:16px; font-weight:600; cursor:pointer;
+  }
+  button:hover { background:#1e6fe0; }
+  #result { margin-top:18px; font-weight:bold; font-size:15px; }
+  .found { color:#178c3c; }
+  .notfound { color:#d33333; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Interpolation Search</h1>
+  <input id="arr" type="text" value="10,30,40,42" placeholder="Sorted array e.g. 10,30,40,42">
+  <input id="target" type="text" value="40" placeholder="Target value">
+  <button onclick="runSearch()">Search</button>
+  <div id="result"></div>
+</div>
+
+<script>
+function runSearch(){
+  const arr = document.getElementById('arr').value.split(',').map(s => parseInt(s.trim(),10));
+  const target = parseInt(document.getElementById('target').value.trim(),10);
+  const resDiv = document.getElementById('result');
+
+  let lo = 0, hi = arr.length - 1, foundIndex = -1;
+
+  while (lo <= hi && target >= arr[lo] && target <= arr[hi]) {
+    if (lo === hi) {
+      if (arr[lo] === target) foundIndex = lo;
+      break;
+    }
+    if (arr[hi] === arr[lo]) break; // avoid divide by zero
+    const pos = lo + Math.floor(((hi - lo) / (arr[hi] - arr[lo])) * (target - arr[lo]));
+    if (pos < 0 || pos >= arr.length) break;
+    if (arr[pos] === target) { foundIndex = pos; break; }
+    if (arr[pos] < target) lo = pos + 1;
+    else hi = pos - 1;
+  }
+
+  if (foundIndex >= 0) {
+    resDiv.innerHTML = '✅ Element found at index: ' + foundIndex;
+    resDiv.className = 'found';
+  } else {
+    resDiv.innerHTML = '❌ Element not found';
+    resDiv.className = 'notfound';
+  }
+}
+</script>
+</body>
+</html>

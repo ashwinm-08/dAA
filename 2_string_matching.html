@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Try String Matching</title>
+<style>
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:#0f1420; font-family: Arial, Helvetica, sans-serif;
+  }
+  .card {
+    background:#1b2233; width:460px; padding:36px; border-radius:18px; text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+  }
+  h1 { color:#fff; font-size:24px; margin:0 0 22px; }
+  input, select {
+    width:100%; padding:14px 16px; margin-bottom:16px; border:none; border-radius:10px;
+    font-size:15px; outline:none; background:#fff; color:#111;
+  }
+  button {
+    width:100%; padding:14px; border:none; border-radius:10px; font-size:16px; font-weight:600;
+    color:#fff; cursor:pointer;
+    background:linear-gradient(90deg,#22c1e6,#6c4cf5);
+  }
+  button:hover { filter:brightness(1.08); }
+  #result { margin-top:20px; font-weight:bold; font-size:16px; }
+  .found { color:#20e07a; }
+  .notfound { color:#ff6b6b; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Try String Matching</h1>
+  <input id="text" type="text" value="aaaabababbabba" placeholder="Text">
+  <input id="pattern" type="text" value="ab" placeholder="Pattern">
+  <select id="algo">
+    <option value="naive">Naive</option>
+    <option value="kmp">KMP</option>
+    <option value="rabinkarp">Rabin-Karp</option>
+  </select>
+  <button onclick="runMatch()">Search Pattern</button>
+  <div id="result"></div>
+</div>
+
+<script>
+function naiveSearch(text, pattern){
+  const n = text.length, m = pattern.length;
+  for (let i = 0; i <= n - m; i++){
+    let j = 0;
+    while (j < m && text[i+j] === pattern[j]) j++;
+    if (j === m) return i;
+  }
+  return -1;
+}
+
+function buildLPS(pattern){
+  const m = pattern.length;
+  const lps = new Array(m).fill(0);
+  let len = 0, i = 1;
+  while (i < m){
+    if (pattern[i] === pattern[len]){
+      len++; lps[i] = len; i++;
+    } else if (len !== 0){
+      len = lps[len-1];
+    } else {
+      lps[i] = 0; i++;
+    }
+  }
+  return lps;
+}
+
+function kmpSearch(text, pattern){
+  const n = text.length, m = pattern.length;
+  if (m === 0) return -1;
+  const lps = buildLPS(pattern);
+  let i = 0, j = 0;
+  while (i < n){
+    if (text[i] === pattern[j]){ i++; j++; }
+    if (j === m) return i - j;
+    else if (i < n && text[i] !== pattern[j]){
+      if (j !== 0) j = lps[j-1];
+      else i++;
+    }
+  }
+  return -1;
+}
+
+function rabinKarpSearch(text, pattern){
+  const n = text.length, m = pattern.length;
+  const d = 256, q = 101;
+  if (m === 0 || m > n) return -1;
+  let h = 1;
+  for (let i = 0; i < m-1; i++) h = (h*d) % q;
+  let p = 0, t = 0;
+  for (let i = 0; i < m; i++){
+    p = (d*p + pattern.charCodeAt(i)) % q;
+    t = (d*t + text.charCodeAt(i)) % q;
+  }
+  for (let i = 0; i <= n - m; i++){
+    if (p === t){
+      let j = 0;
+      while (j < m && text[i+j] === pattern[j]) j++;
+      if (j === m) return i;
+    }
+    if (i < n - m){
+      t = (d*(t - text.charCodeAt(i)*h) + text.charCodeAt(i+m)) % q;
+      if (t < 0) t += q;
+    }
+  }
+  return -1;
+}
+
+function runMatch(){
+  const text = document.getElementById('text').value;
+  const pattern = document.getElementById('pattern').value;
+  const algo = document.getElementById('algo').value;
+  const resDiv = document.getElementById('result');
+
+  let idx = -1;
+  if (algo === 'naive') idx = naiveSearch(text, pattern);
+  else if (algo === 'kmp') idx = kmpSearch(text, pattern);
+  else idx = rabinKarpSearch(text, pattern);
+
+  if (idx >= 0){
+    resDiv.textContent = 'Pattern Found at Index : ' + idx;
+    resDiv.className = 'found';
+  } else {
+    resDiv.textContent = 'Pattern Not Found';
+    resDiv.className = 'notfound';
+  }
+}
+</script>
+</body>
+</html>

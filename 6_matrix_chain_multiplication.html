@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Matrix Chain Multiplication</title>
+<style>
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(90deg,#c8f26a,#eef1f6 12%,#eef1f6 88%,#6ee7b7);
+    font-family: Arial, Helvetica, sans-serif; padding:20px;
+  }
+  .card {
+    background:#fff; width:520px; padding:40px; border-radius:16px;
+    box-shadow:0 20px 45px rgba(0,0,0,0.1);
+  }
+  h1 { text-align:center; margin:0 0 6px; color:#1f4d3a; font-size:28px; }
+  .sub { text-align:center; color:#7b8394; margin-bottom:24px; }
+  label { display:block; font-weight:700; margin-bottom:8px; }
+  input {
+    width:100%; padding:12px 14px; margin-bottom:18px; border:1px solid #cfe9d8;
+    border-radius:8px; font-size:15px;
+  }
+  button {
+    width:100%; padding:13px; border:none; border-radius:8px; font-size:16px; font-weight:600;
+    color:#fff; cursor:pointer; background:#1f6e4d;
+  }
+  button:hover { background:#175939; }
+  #resultBox {
+    display:none; margin-top:20px; background:#eafbf1; border-left:5px solid #1f6e4d;
+    border-radius:8px; padding:18px 20px;
+  }
+  #resultBox h3 { margin:0 0 8px; }
+  .example { margin-top:16px; font-size:13px; color:#4a4f58; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Matrix Chain Multiplication</h1>
+  <div class="sub">Optimal Cost Computation using Dynamic Programming</div>
+
+  <label>Enter Matrix Dimensions:</label>
+  <input id="dims" type="text" value="10,20,30,40,30">
+  <button onclick="computeCost()">Compute Optimal Cost</button>
+
+  <div id="resultBox">
+    <h3>Result</h3>
+    <div><b>Minimum Number of Multiplications:</b> <span id="costLine"></span></div>
+  </div>
+
+  <div class="example">
+    Example: If matrices are A(10×20), B(20×30), C(30×40), D(40×30), enter:<br>
+    <b>10,20,30,40,30</b>
+  </div>
+</div>
+
+<script>
+function matrixChainOrder(p){
+  const n = p.length - 1; // number of matrices
+  const dp = Array.from({length:n}, () => new Array(n).fill(0));
+  for (let len = 2; len <= n; len++){
+    for (let i = 0; i <= n - len; i++){
+      const j = i + len - 1;
+      dp[i][j] = Infinity;
+      for (let k = i; k < j; k++){
+        const cost = dp[i][k] + dp[k+1][j] + p[i]*p[k+1]*p[j+1];
+        if (cost < dp[i][j]) dp[i][j] = cost;
+      }
+    }
+  }
+  return dp[0][n-1];
+}
+
+function computeCost(){
+  const p = document.getElementById('dims').value.split(',').map(s => parseInt(s.trim(), 10));
+  const result = matrixChainOrder(p);
+  document.getElementById('costLine').textContent = result;
+  document.getElementById('resultBox').style.display = 'block';
+}
+</script>
+</body>
+</html>

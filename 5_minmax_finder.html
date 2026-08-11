@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Min-Max Finder</title>
+<style>
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(135deg,#6c7cf0,#8b4fd6); font-family: Arial, Helvetica, sans-serif;
+  }
+  .card {
+    background:#fff; width:420px; padding:40px; border-radius:16px; text-align:center;
+    box-shadow:0 20px 45px rgba(0,0,0,0.25);
+  }
+  h1 { margin:0 0 6px; font-size:26px; color:#1f2430; }
+  .sub { color:#7b8394; margin-bottom:22px; }
+  input {
+    width:100%; padding:12px 14px; margin-bottom:18px; border:1px solid #d7dbe3;
+    border-radius:8px; font-size:15px;
+  }
+  button {
+    width:100%; padding:13px; border:none; border-radius:10px; font-size:16px; font-weight:600;
+    color:#fff; cursor:pointer; background:#7a3fd6;
+  }
+  button:hover { background:#6a2fc6; }
+  #resultBox {
+    display:none; margin-top:20px; background:#f4f5f8; border-radius:10px; padding:20px;
+  }
+  .min { color:#178c3c; font-weight:bold; font-size:17px; margin-bottom:8px; }
+  .max { color:#d33333; font-weight:bold; font-size:17px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Min-Max Finder</h1>
+  <div class="sub">Using Divide and Conquer Technique</div>
+  <input id="nums" type="text" value="6,7,8,3,4,9" placeholder="Comma separated numbers">
+  <button onclick="findMinMax()">Find Min &amp; Max</button>
+  <div id="resultBox">
+    <div class="min" id="minLine"></div>
+    <div class="max" id="maxLine"></div>
+  </div>
+</div>
+
+<script>
+function divideConquerMinMax(arr, lo, hi){
+  if (lo === hi) return {min: arr[lo], max: arr[lo]};
+  if (hi === lo + 1){
+    return arr[lo] < arr[hi] ? {min:arr[lo], max:arr[hi]} : {min:arr[hi], max:arr[lo]};
+  }
+  const mid = Math.floor((lo + hi) / 2);
+  const left = divideConquerMinMax(arr, lo, mid);
+  const right = divideConquerMinMax(arr, mid + 1, hi);
+  return {
+    min: Math.min(left.min, right.min),
+    max: Math.max(left.max, right.max)
+  };
+}
+
+function findMinMax(){
+  const arr = document.getElementById('nums').value.split(',').map(s => parseFloat(s.trim()));
+  const {min, max} = divideConquerMinMax(arr, 0, arr.length - 1);
+  document.getElementById('minLine').textContent = 'Minimum Value : ' + min;
+  document.getElementById('maxLine').textContent = 'Maximum Value : ' + max;
+  document.getElementById('resultBox').style.display = 'block';
+}
+</script>
+</body>
+</html>

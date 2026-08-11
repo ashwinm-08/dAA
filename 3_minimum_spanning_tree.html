@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Minimum Spanning Tree</title>
+<style>
+  * { box-sizing:border-box; }
+  body {
+    margin:0; min-height:100vh; font-family: Arial, Helvetica, sans-serif;
+    background:linear-gradient(90deg,#5fd0c4,#eef1f6 8%,#eef1f6 92%,#8ea9f2);
+    display:flex; justify-content:center; padding:40px 16px;
+  }
+  .card { background:#fff; width:600px; padding:36px 40px; border-radius:14px;
+    box-shadow:0 15px 35px rgba(0,0,0,0.08); height:fit-content; }
+  h1 { text-align:center; margin:0; font-size:30px; color:#20304a; }
+  .sub { text-align:center; color:#7b8394; margin:6px 0 26px; }
+  label { display:block; font-weight:700; margin:14px 0 6px; color:#1f2430; }
+  input, select, textarea {
+    width:100%; padding:10px 12px; border:1px solid #d7dbe3; border-radius:8px; font-size:15px;
+  }
+  textarea { min-height:110px; font-family: monospace; resize:vertical; }
+  button {
+    width:100%; margin-top:20px; padding:13px; background:#2f7ff2; color:#fff; border:none;
+    border-radius:8px; font-size:16px; font-weight:600; cursor:pointer;
+  }
+  button:hover { background:#1e6fe0; }
+  #output {
+    margin-top:20px; background:#eef4ff; border-left:5px solid #2f7ff2; border-radius:8px;
+    padding:16px 20px;
+  }
+  #output h3 { margin:0 0 8px; }
+  #output .line { font-family: monospace; font-size:15px; margin:2px 0; }
+  #output .total { margin-top:10px; font-weight:bold; }
+  .info { margin-top:20px; font-size:14px; color:#3a3f4b; line-height:1.5; }
+  .info b { display:block; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Minimum Spanning Tree</h1>
+  <div class="sub">Kruskal's &amp; Prim's Algorithm</div>
+
+  <label>Number of Nodes</label>
+  <input id="nodes" type="number" value="5" min="1">
+
+  <label>Number of Edges</label>
+  <input id="edges" type="number" value="4" min="1">
+
+  <label>Select Algorithm</label>
+  <select id="algo">
+    <option value="kruskal">Kruskal's Algorithm</option>
+    <option value="prim">Prim's Algorithm</option>
+  </select>
+
+  <label>Enter Edge Details</label>
+  <textarea id="edgeInput">0 1 10
+0 2 6
+0 3 5
+1 3 15
+2 3 4</textarea>
+
+  <button onclick="generateMST()">Generate MST</button>
+
+  <div id="output" style="display:none;">
+    <h3>Output</h3>
+    <div>Minimum Spanning Tree:</div>
+    <div id="mstLines"></div>
+    <div class="total" id="totalCost"></div>
+  </div>
+
+  <div class="info">
+    Format:<br>Source Destination Weight
+    <b>Example:</b>
+    0 1 10<br>0 2 6<br>0 3 5<br>1 3 15<br>2 3 4
+  </div>
+</div>
+
+<script>
+function parseEdges(){
+  return document.getElementById('edgeInput').value.trim().split('\n')
+    .map(l => l.trim()).filter(l => l.length)
+    .map(l => l.split(/\s+/).map(Number));
+}
+
+function find(parent, i){
+  while (parent[i] !== i) i = parent[i];
+  return i;
+}
+function union(parent, rank, x, y){
+  const rx = find(parent, x), ry = find(parent, y);
+  if (rx === ry) return;
+  if (rank[rx] < rank[ry]) parent[rx] = ry;
+  else if (rank[rx] > rank[ry]) parent[ry] = rx;
+  else { parent[ry] = rx; rank[rx]++; }
+}
+
+function kruskal(n, edges){
+  const sorted = [...edges].sort((a,b) => a[2]-b[2]);
+  const parent = Array.from({length:n}, (_,i)=>i);
+  const rank = new Array(n).fill(0);
+  const mst = [];
+  for (const [u,v,w] of sorted){
+    if (find(parent,u) !== find(parent,v)){
+      union(parent, rank, u, v);
+      mst.push([u,v,w]);
+      if (mst.length === n-1) break;
+    }
+  }
+  return mst;
+}
+
+function prim(n, edges){
+  const adj = Array.from({length:n}, () => []);
+  for (const [u,v,w] of edges){
+    adj[u].push([v,w]);
+    adj[v].push([u,w]);
+  }
+  const visited = new Array(n).fill(false);
+  const mst = [];
+  // start from node that has at least one edge, or node 0
+  let start = 0;
+  visited[start] = true;
+  let visitedCount = 1;
+  while (visitedCount < n){
+    let best = null;
+    for (let u = 0; u < n; u++){
+      if (!visited[u]) continue;
+      for (const [v,w] of adj[u]){
+        if (!visited[v]){
+          if (!best || w < best[2]) best = [u,v,w];
+        }
+      }
+    }
+    if (!best) break; // disconnected
+    visited[best[1]] = true;
+    visitedCount++;
+    mst.push(best);
+  }
+  return mst;
+}
+
+function generateMST(){
+  const n = parseInt(document.getElementById('nodes').value, 10);
+  const algo = document.getElementById('algo').value;
+  const edges = parseEdges();
+
+  const mst = algo === 'kruskal' ? kruskal(n, edges) : prim(n, edges);
+
+  const linesDiv = document.getElementById('mstLines');
+  linesDiv.innerHTML = '';
+  let total = 0;
+  mst.forEach(([u,v,w]) => {
+    total += w;
+    const d = document.createElement('div');
+    d.className = 'line';
+    d.textContent = u + ' - ' + v + ' : ' + w;
+    linesDiv.appendChild(d);
+  });
+  document.getElementById('totalCost').textContent = 'Total Cost = ' + total;
+  document.getElementById('output').style.display = 'block';
+}
+</script>
+</body>
+</html>

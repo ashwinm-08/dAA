@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Single Source Shortest Path</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; background:#f5f6fb;
+    display:flex; justify-content:center; padding:40px 16px; }
+  .card { width:640px; }
+  h1 { font-size:30px; color:#4b3ff2; margin:0; }
+  .sub { color:#7b8394; margin:6px 0 26px; }
+  .row { display:flex; gap:12px; align-items:center; margin-bottom:20px; }
+  label { font-weight:700; }
+  input {
+    padding:10px 12px; border:2px solid #6b5cf0; border-radius:8px; font-size:15px;
+  }
+  #vcount { width:100px; }
+  button {
+    padding:12px 22px; background:#5b45f0; color:#fff; border:none; border-radius:8px;
+    font-size:15px; font-weight:600; cursor:pointer;
+  }
+  button:hover { background:#4a35e0; }
+  #matrixArea { margin:20px 0; }
+  .matrix-grid { display:grid; gap:14px; }
+  .matrix-grid input {
+    width:100%; text-align:center; border-radius:10px; border:2px solid #6b5cf0; padding:12px 0;
+    font-size:16px;
+  }
+  .srcdst { display:flex; gap:16px; margin:20px 0; }
+  .srcdst div { flex:1; }
+  #resultBox {
+    display:none; margin-top:20px; background:#e9fbf1; border-radius:12px; padding:20px;
+  }
+  #resultBox h3 { margin:0 0 10px; }
+  .path { color:#178c3c; font-weight:bold; font-size:18px; }
+  .dist { color:#d33333; font-weight:bold; font-size:16px; margin:8px 0 14px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:12px; text-align:center; }
+  th { background:#5b45f0; color:#fff; }
+  tr:nth-child(even) td { background:#f0fdf4; }
+  tr:nth-child(odd) td { background:#e9fbf1; }
+  .howto { margin-top:24px; background:#eef4ff; border-radius:10px; padding:18px 20px; font-size:14px; line-height:1.6; }
+  .howto b { display:block; margin-bottom:6px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🚀 Single Source Shortest Path</h1>
+  <div class="sub">Dijkstra's Algorithm - Generic Graph Input</div>
+
+  <div class="row">
+    <label>Number of Vertices:</label>
+    <input id="vcount" type="number" value="4" min="2">
+    <button onclick="generateMatrix()">Generate Matrix</button>
+  </div>
+
+  <div id="matrixArea"></div>
+
+  <div class="srcdst">
+    <div>
+      <label>Source</label><br>
+      <input id="source" type="number" value="0" style="width:100%;">
+    </div>
+    <div>
+      <label>Destination</label><br>
+      <input id="dest" type="number" value="3" style="width:100%;">
+    </div>
+  </div>
+  <button style="width:100%;" onclick="findShortestPath()">Find Shortest Path</button>
+
+  <div id="resultBox">
+    <h3>✅ Shortest Path Found</h3>
+    <div class="path" id="pathLine"></div>
+    <div class="dist" id="distLine"></div>
+    <table>
+      <thead><tr><th>Vertex</th><th>Distance from Source</th></tr></thead>
+      <tbody id="distTable"></tbody>
+    </table>
+  </div>
+
+  <div class="howto">
+    <b>How to Enter Matrix?</b>
+    0 = No Direct Edge<br>
+    Example:<br>
+    0 4 2 0<br>4 0 1 5<br>2 1 0 3<br>0 5 3 0<br>
+    This means: 0→1 = 4, 0→2 = 2, 1→3 = 5, 2→3 = 3
+  </div>
+</div>
+
+<script>
+let n = 4;
+
+function generateMatrix(defaultVals){
+  n = parseInt(document.getElementById('vcount').value, 10);
+  const area = document.getElementById('matrixArea');
+  area.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'matrix-grid';
+  grid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+  for (let i = 0; i < n; i++){
+    for (let j = 0; j < n; j++){
+      const inp = document.createElement('input');
+      inp.type = 'number';
+      inp.id = 'm_' + i + '_' + j;
+      inp.value = (defaultVals && defaultVals[i] && defaultVals[i][j] !== undefined) ? defaultVals[i][j] : 0;
+      grid.appendChild(inp);
+    }
+  }
+  area.appendChild(grid);
+  document.getElementById('dest').value = n - 1;
+}
+
+function readMatrix(){
+  const mat = [];
+  for (let i = 0; i < n; i++){
+    const row = [];
+    for (let j = 0; j < n; j++){
+      row.push(parseInt(document.getElementById('m_'+i+'_'+j).value, 10) || 0);
+    }
+    mat.push(row);
+  }
+  return mat;
+}
+
+function dijkstra(mat, src){
+  const dist = new Array(n).fill(Infinity);
+  const prev = new Array(n).fill(-1);
+  const visited = new Array(n).fill(false);
+  dist[src] = 0;
+  for (let count = 0; count < n; count++){
+    let u = -1, best = Infinity;
+    for (let i = 0; i < n; i++){
+      if (!visited[i] && dist[i] < best){ best = dist[i]; u = i; }
+    }
+    if (u === -1) break;
+    visited[u] = true;
+    for (let v = 0; v < n; v++){
+      const w = mat[u][v];
+      if (w > 0 && !visited[v] && dist[u] + w < dist[v]){
+        dist[v] = dist[u] + w;
+        prev[v] = u;
+      }
+    }
+  }
+  return {dist, prev};
+}
+
+function findShortestPath(){
+  const mat = readMatrix();
+  const src = parseInt(document.getElementById('source').value, 10);
+  const dst = parseInt(document.getElementById('dest').value, 10);
+  const {dist, prev} = dijkstra(mat, src);
+
+  let path = [];
+  if (dist[dst] !== Infinity){
+    let cur = dst;
+    while (cur !== -1){ path.unshift(cur); cur = prev[cur]; }
+  }
+
+  document.getElementById('pathLine').textContent = path.length ? path.join(' → ') : 'No path found';
+  document.getElementById('distLine').textContent = 'Total Distance = ' + (dist[dst] === Infinity ? '∞' : dist[dst]);
+
+  const tbody = document.getElementById('distTable');
+  tbody.innerHTML = '';
+  for (let i = 0; i < n; i++){
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i}</td><td>${dist[i] === Infinity ? '∞' : dist[i]}</td>`;
+    tbody.appendChild(tr);
+  }
+  document.getElementById('resultBox').style.display = 'block';
+}
+
+// initialize with the example matrix from the reference
+generateMatrix([[0,4,2,3],[0,0,5,6],[5,6,0,4],[3,2,1,0]]);
+</script>
+</body>
+</html>
